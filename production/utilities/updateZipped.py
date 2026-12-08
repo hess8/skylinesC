@@ -286,7 +286,6 @@ while go:
         createdTorr, createdMag = createTorrMag(zipMain,watchDir,makeAllMagnets)
         qbtExeName = qbtExeLocalPath.split(os.sep)[-1]
         qbtExeDest = os.path.join(slcFilesPath,qbtExeName)
-        qbtWebPath = os.path.join('/files',qbtExeName)
         slcVMname = skylinesC_VM()
         [username, passwd] = readfile('/home/bret/.credentials/user_ubuntu')
         if slcVMname:

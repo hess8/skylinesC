@@ -16,7 +16,7 @@ def landscapesPage(zipMain,landPageLocalDest,qbtWebPath,trackerStr,versions,args
         # lines.append('        <th class="column-buttons"></th> \n')
         # lines.append('        <th class="column-buttons"></th> \n')
 
-    def tableRow():
+    def tableRow(name):
         lines.append('\t<tr> \n')
         magfilepath = zipMain + os.sep + '{}.magnet'.format(name)
         try:
@@ -24,7 +24,6 @@ def landscapesPage(zipMain,landPageLocalDest,qbtWebPath,trackerStr,versions,args
         except:
             sys.exit("Can't read {} or it's empty".format(magfilepath))
         lines.append('\t\t\t\t<td> <a href="{}">'.format(magline) + ' {{fa-icon "download" size="sm"}}' + ' {} </a> </td> \n'.format(name.replace('.7z','')))
-        # lines.append('\t<td> <a href="{}"> magnet </a> </td> '.format(magline))
         GiB = 1.074e+9
         size = os.stat(os.path.join(zipMain, name)).st_size
         if size > 0.1 * GiB:
@@ -108,20 +107,25 @@ def landscapesPage(zipMain,landPageLocalDest,qbtWebPath,trackerStr,versions,args
 
     column_table_head(versions[1].replace('C', ''))
     for i, name in enumerate(highVersionList):
-        tableRow()
+        tableRow(name)
     column_table_end()
 
     if args.upversion:
         versionStr = '{}/{}'.format(versions[0].replace('C',''),versions[1].replace('C',''))
         column_table_head(versionStr)
         for i, name in enumerate(lowVersionList):
-            tableRow()
+            tableRow(name)
         column_table_end()
-
-        versionStr = '{} patch to {}'.format(versions[0].replace('C',''),versions[1].replace('C',''))
+        low_num = versions[0].replace('C','')
+        hi_num = versions[1].replace('C','')
+        versionStr = f'{low_num} patch to {hi_num}"'
         column_table_head(versionStr)
+        lines.append('\t<tr> \n')
+        lines.append(f'\t\t\t\t<td>(for old "{low_num}" landscapes, not "{low_num}/{hi_num})</td> \n')
+        # lines.append('\t<td align = "right"> {{"' + sizeStr  + '}} </td> \n')
+        lines.append('\t</tr> \n\n')
         for i, name in enumerate(low_to_high_list):
-            tableRow()
+            tableRow(name)
         column_table_end()
 
     lines.append(' </div> \n')
