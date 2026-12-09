@@ -35,6 +35,39 @@ class Email(Command):
             newline =  line
         return newline.replace('$first_name', user.first_name).encode("utf-8")
 
+    def queueEmail(self, user, sender, recipient, subject, text_list,test=False):
+        from datetime import datetime
+        timeFormat = '%Y-%m-%d.%H.%M.%S.%f'
+        queue_dir = '/media/sf_shared_VMs/mail/queued'
+        log_file = '/media/sf_shared_VMs/mail/emails.log'
+        if not os.path.exists(queue_dir):
+            os.mkdir(queue_dir)
+        html = []
+        for line in text_list:
+            html.append(self.toHTML(line,user))
+        html.append("<br><hr><p>For help contact skylinescondor@gmail.com.  Don't reply to this message.</p>\n")
+        html.append('<br><p>--Bret at SkylinesCondor</p>\n')
+        try:
+            file_name = datetime.now().strftime(timeFormat) + '_skylinesC.msg'
+            timeTag = datetime.now().strftime("%y/%m/%d %H:%M:%S")
+            f = open(os.path.join(queue_dir,file_name),'w')
+            f.write(sender + '@soardata.org\n')
+            f.write(recipient + '\n')
+            f.write(subject + '\n')
+            f.writelines(html)
+            f.close()
+            f = open(log_file,'a')
+            f.write('{} queu {} {} {}\n'.format(timeTag, recipient, sender, subject))
+            f.close()
+            if test:
+                print("Queued test email to {}".format(recipient))
+            else:
+                print("Queued email to {} (ID: {}) {}".format(user.name.encode("utf-8"),user.id,user.email_address))
+        except BaseException as e:
+            print(recipient)
+            print("Queueing email failed: {}".format(e), recipient, subject)
+            sys.exit('Stop')
+
     def queueEmail(self, user, sender, recipient, subject, text_list):
         from datetime import datetime
         timeFormat = '%Y-%m-%d.%H.%M.%S.%f'
@@ -78,7 +111,7 @@ class Email(Command):
         if audience == 'test':
             users = (db.session.query(User).filter(User.id == 6))
             recipient = test_address
-            self.queueEmail(users[0], sender, recipient, subject, text)
+            self.queueEmail(users[0], sender, recipient, subject, text, True)
         else:
             users_query = (db.session.query(User).filter(User.email_address != None).order_by(User.id))
             for user in users_query:
